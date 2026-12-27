@@ -18,8 +18,8 @@ before a live demo.
 - **S4-10 — Real Claude provider adapter**: `LLMProvider` interface and
   `AI_PROVIDER` env switch are already wired (`app/providers/factory.py`).
   Implementing `app/providers/claude.py` is a self-contained follow-up task.
-  Only do this right before a live demo, with a real Anthropic API key, since
-  it's the only place in the app that spends real tokens.
+  The separate [review CLI](../../apps/api/scripts/review_agent.py) supports
+  optional Claude calls through LangChain. The API provider is still deferred.
 
 ## From Stage 6 (AI Engineering Workspace)
 - **Real static-analysis tool integration** (ruff, bandit, mypy, eslint, etc.):
@@ -54,13 +54,11 @@ before a live demo.
   Review, Testing, Evidence, Dependency, Briefing): skipped. Backend supports
   creating these via the API directly; a seed script is a nice-to-have for
   demo polish, not required to prove the architecture.
-- **A real shared agent orchestration runtime** that dynamically dispatches
-  tools by name at request time: skipped. ADR-011 says agents are
-  "configurations over a shared runtime," but building a generic dispatch
-  engine is substantial effort with little added value beyond what the
-  catalog/metadata (governance, versioning, tool allowlisting, lifecycle)
-  already demonstrates. Each capability stays invoked via its existing direct
-  endpoint (Stage 3/5/6 routers).
+- **Shared agent runtime** (partially implemented). The
+  [LangChain review agent](../../apps/api/app/services/review_agent.py) supports
+  approved `review-v1` versions and dispatches code checks and optional test
+  generation in a bounded CLI run. General dispatch across the catalog and
+  integration with the HTTP endpoints remain deferred.
 - **Evaluation-threshold-gated promotion** (tied to Stage 9, not built yet):
   skipped. The "approved" lifecycle transition is currently human-only via
   `/advance`, without requiring evaluation scores. Revisit once Stage 9 exists.

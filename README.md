@@ -15,6 +15,7 @@ that apply to all code in this repo.
 ## 📚 Contents
 
 - [🚀 Quick start](#-quick-start)
+- [LangChain review agent](#langchain-review-agent)
 - [✅ Prerequisites](#-prerequisites)
 - [🧰 First-time setup](#-first-time-setup)
 - [▶️ Running the app](#️-running-the-app)
@@ -37,6 +38,51 @@ that apply to all code in this repo.
 > `All processes started`. Press `Ctrl+C` once to stop it all.
 
 First time here? Continue reading below. 👇
+
+---
+
+## LangChain review agent
+
+Try a code review from the command line with two synthetic Python samples.
+The [agent](apps/api/app/services/review_agent.py) uses LangChain's `create_agent`
+to run the portal's code checks, inspect the results, and decide whether to
+request a pytest skeleton. The output is a draft for human review.
+
+From the repository root, use a Python virtual environment. The examples need
+no database, running services or API key.
+
+```bash
+cd apps/api
+python3 -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt
+.venv/bin/python -m scripts.review_agent
+.venv/bin/python -m scripts.review_agent --case syntax-error
+.venv/bin/python -m pytest -q tests/test_review_agent.py tests/test_review_anthropic.py
+```
+
+| Offline example | What to look for |
+|---|---|
+| Default | The checks report a missing docstring (`C006`). The agent requests a test skeleton for `remaining_capacity`. |
+| `--case syntax-error` | The parser reports `C005`. A high-severity finding blocks test generation. |
+
+The [offline model](apps/api/app/providers/offline_review.py) scripts model decisions.
+Both examples exercise the LangChain loop and the real, read-only tools.
+The [adapter test](apps/api/tests/test_review_anthropic.py) uses in-memory HTTP
+responses to verify the Anthropic request and tool result without spending tokens.
+
+**Optional live run.** Export `ANTHROPIC_API_KEY` in your shell and pass
+`--model "$CLAUDE_MODEL"` with `CLAUDE_MODEL` set to a tool-capable Claude model ID.
+This opts into paid requests for the selected synthetic sample. The model
+receives the review instructions, tool schemas and summarized tool results.
+Source code and generated tests stay local. The CLI ignores `AI_PROVIDER`.
+
+**Controls.** The default version is an in-memory fixture. To read an existing
+catalog entry, pass `--version-id <uuid>` with the API database configured.
+The version must be approved, use prompt `review-v1` and allow
+`run_code_review_checks`. It may also allow `generate_test_skeleton`.
+The agent rejects other tools, repeated calls, model-supplied arguments
+and unknown rule IDs. It never executes the sample, runs generated tests,
+promotes a version or writes to the database.
 
 ---
 

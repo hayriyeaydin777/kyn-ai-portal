@@ -7,3 +7,5 @@ cryptography
 pydantic-settings
 pytest
 httpx
+langchain>=1.1,<2
+langchain-anthropic>=1.1,<2

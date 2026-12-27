@@ -1,6 +1,5 @@
 # Deny-by-default: an AgentVersion may only declare tools from this catalog.
-# These names map to already-built deterministic capabilities (Stages 3, 5, 6),
-# not a live dynamic-dispatch runtime (see DEFERRED-ENHANCEMENTS.md).
+# Each runtime must also restrict this catalog to its implemented tools.
 ALLOWED_TOOLS = frozenset(
     {
         "read_evidence",
