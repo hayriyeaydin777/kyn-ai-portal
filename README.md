@@ -2,6 +2,8 @@
 
 **Resilience Operations & AI Engineering Portal** — a synthetic portfolio application.
 
+**UI previews** · [AI Workspace](#ai-workspace-reference) · [Code Review](#code-review-reference)
+
 Planning materials (architecture docs, ADRs, prompts, mockups) are tracked under
 [`docs/`](docs/): [`docs/Planning/`](docs/Planning/) for architecture/ADR docs,
 [`docs/Prompts/`](docs/Prompts/) for the build prompts, and [`docs/Designs/`](docs/Designs/)
@@ -15,7 +17,7 @@ that apply to all code in this repo.
 ## 📚 Contents
 
 - [🚀 Quick start](#-quick-start)
-- [LangChain review agent](#langchain-review-agent)
+- [🤖 LangChain review agent](#-langchain-review-agent)
 - [✅ Prerequisites](#-prerequisites)
 - [🧰 First-time setup](#-first-time-setup)
 - [▶️ Running the app](#️-running-the-app)
@@ -41,12 +43,19 @@ First time here? Continue reading below. 👇
 
 ---
 
-## LangChain review agent
+<a name="langchain-review-agent"></a>
+
+## 🤖 LangChain review agent
 
 Try a code review from the command line with two synthetic Python samples.
 The [agent](apps/api/app/services/review_agent.py) uses LangChain's `create_agent`
 to run the portal's code checks, inspect the results, and decide whether to
 request a pytest skeleton. The output is a draft for human review.
+
+| Offline example | What to look for |
+|---|---|
+| Default | The checks report a missing docstring (`C006`). The agent requests a test skeleton for `remaining_capacity`. |
+| `--case syntax-error` | The parser reports `C005`. A high-severity finding blocks test generation. |
 
 From the repository root, use a Python virtual environment. The examples need
 no database, running services or API key.
@@ -59,11 +68,6 @@ python3 -m venv .venv
 .venv/bin/python -m scripts.review_agent --case syntax-error
 .venv/bin/python -m pytest -q tests/test_review_agent.py tests/test_review_anthropic.py
 ```
-
-| Offline example | What to look for |
-|---|---|
-| Default | The checks report a missing docstring (`C006`). The agent requests a test skeleton for `remaining_capacity`. |
-| `--case syntax-error` | The parser reports `C005`. A high-severity finding blocks test generation. |
 
 The [offline model](apps/api/app/providers/offline_review.py) scripts model decisions.
 Both examples exercise the LangChain loop and the real, read-only tools.
@@ -217,7 +221,15 @@ current grouped completion plan.
 
 ### AI Workspace reference
 
-![AI Workspace reference](docs/Designs/ai-workspace.png)
+![AI Workspace dashboard with engineering tools, recent runs and the approval queue](docs/Designs/ai-workspace.png)
+
+### Code Review reference
+
+This design preview pairs a Python snippet with findings by severity,
+a suggested patch and recommended tests. The [LangChain review agent](#-langchain-review-agent)
+runs separately from the command line.
+
+![Code Review design showing Python code, grouped findings, a proposed diff and test recommendations](docs/Designs/code-review.png)
 
 ---
 
